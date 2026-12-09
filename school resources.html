@@ -1,0 +1,1688 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Resources Monitoring System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.hidden { display: none !important; }
+
+.auth-container {
+    max-width: 400px;
+    margin: 55px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px #0001;
+}
+
+h2, h3 { color: #1e3a8a; }
+h2 { text-align: center; }
+
+input, select, button, textarea {
+    width: 100%;
+    padding: 11px;
+    margin: 7px 0;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+}
+
+textarea { resize: vertical; }
+
+button {
+    background: #1e40af;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover { background: #1e3a8a; }
+
+.link {
+    color: #2563eb;
+    cursor: pointer;
+    text-align: center;
+    display: block;
+    margin-top: 15px;
+}
+
+.message {
+    color: #dc2626;
+    font-size: 14px;
+}
+
+header {
+    background: #1e3a8a;
+    color: white;
+    padding: 18px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+header h2 { color: white; margin: 0; }
+
+header button {
+    width: auto;
+    background: #dc2626;
+    padding: 10px 18px;
+}
+
+.container {
+    max-width: 1150px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 15px;
+}
+
+.card, .panel {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0001;
+}
+
+.panel { margin-top: 20px; }
+
+.number {
+    font-size: 30px;
+    font-weight: bold;
+    color: #1e40af;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th { background: #eff6ff; }
+
+.edit { background: #16a34a; }
+.delete { background: #dc2626; }
+.reject { background: #dc2626; }
+.approve { background: #16a34a; }
+.return { background: #2563eb; }
+
+.edit, .delete, .reject, .approve, .return {
+    width: auto;
+    padding: 8px 12px;
+    margin: 3px;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.Available, .Approved, .Returned {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.Unavailable, .Rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.Borrowed {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.Pending {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.small-text {
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    .auth-container { margin: 25px 15px; }
+    header { padding: 15px; }
+    th, td { padding: 8px; font-size: 13px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- REGISTER PAGE -->
+<section id="registerPage" class="auth-container">
+
+    <h2>Create Account</h2>
+
+    <form id="registerForm">
+
+        <input id="regName"
+               placeholder="Full Name" required>
+
+        <input id="regEmail"
+               type="email"
+               placeholder="Email Address" required>
+
+        <input id="regPassword"
+               type="password"
+               placeholder="Create Password"
+               minlength="8" required>
+
+        <input id="confirmPassword"
+               type="password"
+               placeholder="Confirm Password"
+               minlength="8" required>
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    <p id="regMessage" class="message"></p>
+
+    <span class="link" onclick="showPage('loginPage')">
+        Already have an account? Log in
+    </span>
+
+</section>
+
+
+<!-- LOGIN PAGE -->
+<section id="loginPage" class="auth-container hidden">
+
+    <h2>School Resources Monitoring</h2>
+
+    <p class="small-text" style="text-align:center">
+        Teacher and Administrator Login
+    </p>
+
+    <form id="loginForm">
+
+        <input id="loginEmail"
+               type="email"
+               placeholder="Email Address" required>
+
+        <input id="loginPassword"
+               type="password"
+               placeholder="Password" required>
+
+        <button type="submit">Log In</button>
+
+    </form>
+
+    <p id="loginMessage" class="message"></p>
+
+    <span class="link" onclick="showPage('registerPage')">
+        Don't have an account? Register as Teacher
+    </span>
+
+</section>
+
+
+<!-- MAIN DASHBOARD -->
+<section id="dashboard" class="hidden">
+
+<header>
+
+    <div>
+        <h2>School Resources Monitoring</h2>
+        <small>
+            Welcome, <span id="userName"></span>
+            | <span id="userRole"></span>
+        </small>
+    </div>
+
+    <button onclick="logout()">Log Out</button>
+
+</header>
+
+
+<div class="container">
+
+    <!-- ADMIN DASHBOARD -->
+    <section id="adminPanel" class="hidden">
+
+        <h2>Administrator Dashboard</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Resources</h3>
+                <div class="number" id="totalCount">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Available</h3>
+                <div class="number" id="availableCount">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Unavailable</h3>
+                <div class="number" id="unavailableCount">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Borrowed</h3>
+                <div class="number" id="borrowedCount">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Pending Requests</h3>
+                <div class="number" id="pendingCount">0</div>
+            </div>
+
+        </div>
+
+
+        <!-- RESOURCE MANAGEMENT -->
+        <div class="panel">
+
+            <h2 id="formTitle">Manage School Resources</h2>
+
+            <form id="resourceForm">
+
+                <input type="hidden" id="resourceId">
+
+                <div class="form-grid">
+
+                    <input id="resourceName"
+                           placeholder="Resource Name" required>
+
+                    <select id="category" required>
+                        <option value="">Select Category</option>
+                        <option>Books</option>
+                        <option>Teaching Materials</option>
+                        <option>ICT Equipment</option>
+                        <option>Laboratory Equipment</option>
+                        <option>Sports Equipment</option>
+                        <option>Furniture</option>
+                        <option>Other</option>
+                    </select>
+
+                    <input id="quantity"
+                           type="number"
+                           min="0"
+                           placeholder="Quantity" required>
+
+                    <select id="status" required>
+                        <option>Available</option>
+                        <option>Unavailable</option>
+                        <option>Borrowed</option>
+                    </select>
+
+                    <input id="building"
+                           placeholder="Building Name" required>
+
+                    <input id="room"
+                           placeholder="Room Number / Department" required>
+
+                    <input id="description"
+                           placeholder="Additional Description">
+
+                </div>
+
+                <button type="submit" id="saveButton">
+                    Save Resource
+                </button>
+
+                <button type="button"
+                        id="cancelEdit"
+                        class="hidden"
+                        onclick="resetForm()">
+                    Cancel Editing
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- ADMIN RESOURCE LIST -->
+        <div class="panel">
+
+            <h2>All School Resources</h2>
+
+            <input id="adminSearch"
+                   placeholder="Search resources..."
+                   oninput="displayAdminResources()">
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Resource</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Location</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="adminResourceTable"></tbody>
+                </table>
+
+            </div>
+
+            <p id="adminEmpty" class="small-text">
+                No resources recorded yet.
+            </p>
+
+        </div>
+
+
+        <!-- BORROWING REQUESTS -->
+        <div class="panel">
+
+            <h2>Teacher Borrowing Requests</h2>
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Teacher</th>
+                            <th>Resource</th>
+                            <th>Quantity</th>
+                            <th>Purpose</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="adminRequestTable"></tbody>
+                </table>
+
+            </div>
+
+            <p id="requestEmpty" class="small-text">
+                No borrowing requests yet.
+            </p>
+
+        </div>
+
+
+        <!-- REGISTERED TEACHERS -->
+        <div class="panel">
+
+            <h2>Registered Teachers</h2>
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Teacher Name</th>
+                            <th>Email Address</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="teacherTable"></tbody>
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- TEACHER DASHBOARD -->
+    <section id="teacherPanel" class="hidden">
+
+        <h2>Teacher Dashboard</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Resources</h3>
+                <div class="number" id="teacherTotal">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Available</h3>
+                <div class="number" id="teacherAvailable">0</div>
+            </div>
+
+            <div class="card">
+                <h3>My Requests</h3>
+                <div class="number" id="teacherRequests">0</div>
+            </div>
+
+        </div>
+
+
+        <!-- VIEW RESOURCES -->
+        <div class="panel">
+
+            <h2>Available School Resources</h2>
+
+            <p class="small-text">
+                View school resources, their availability,
+                and where they can be found.
+            </p>
+
+            <div class="form-grid">
+
+                <input id="teacherSearch"
+                       placeholder="Search resource or location..."
+                       oninput="displayTeacherResources()">
+
+                <select id="teacherCategory"
+                        onchange="displayTeacherResources()">
+                    <option value="">All Categories</option>
+                    <option>Books</option>
+                    <option>Teaching Materials</option>
+                    <option>ICT Equipment</option>
+                    <option>Laboratory Equipment</option>
+                    <option>Sports Equipment</option>
+                    <option>Furniture</option>
+                    <option>Other</option>
+                </select>
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Resource</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Location</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="teacherResourceTable"></tbody>
+                </table>
+
+            </div>
+
+            <p id="teacherEmpty" class="small-text">
+                No resources available.
+            </p>
+
+        </div>
+
+
+        <!-- BORROW FORM -->
+        <div class="panel">
+
+            <h2>Request to Borrow a Resource</h2>
+
+            <form id="borrowForm">
+
+                <label>Select Resource</label>
+
+                <select id="borrowResource" required>
+                    <option value="">Select Available Resource</option>
+                </select>
+
+                <label>Quantity to Borrow</label>
+
+                <input id="borrowQuantity"
+                       type="number"
+                       min="1"
+                       value="1"
+                       required>
+
+                <label>Purpose of Borrowing</label>
+
+                <textarea id="borrowPurpose"
+                          rows="3"
+                          placeholder="Enter the purpose..."
+                          required></textarea>
+
+                <button type="submit">
+                    Submit Borrowing Request
+                </button>
+
+            </form>
+
+            <p class="small-text">
+                Your request must be approved by the administrator
+                before the resource can be borrowed.
+            </p>
+
+        </div>
+
+
+        <!-- TEACHER REQUEST HISTORY -->
+        <div class="panel">
+
+            <h2>My Borrowing Requests</h2>
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Resource</th>
+                            <th>Quantity</th>
+                            <th>Purpose</th>
+                            <th>Date</th>
+                            <th>Request Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="teacherRequestTable"></tbody>
+                </table>
+
+            </div>
+
+            <p id="myRequestEmpty" class="small-text">
+                You have no borrowing requests yet.
+            </p>
+
+        </div>
+
+    </section>
+
+</div>
+</section>
+
+
+<script>
+
+// ADMIN LOGIN CREDENTIALS
+
+const ADMIN_EMAIL = "admin@school.com";
+const ADMIN_PASSWORD = "admin12345";
+
+
+// DATABASE
+
+function getData(key) {
+    return JSON.parse(localStorage.getItem(key) || "[]");
+}
+
+function saveData(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+}
+
+let currentUser = null;
+
+
+// PAGE NAVIGATION
+
+function showPage(page) {
+
+    ["registerPage", "loginPage", "dashboard"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+    });
+
+    document.getElementById(page).classList.remove("hidden");
+}
+
+
+// REGISTRATION
+
+document.getElementById("registerForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const name = document.getElementById("regName").value.trim();
+
+    const email = document.getElementById("regEmail")
+        .value.trim().toLowerCase();
+
+    const password = document.getElementById("regPassword").value;
+
+    const confirm = document.getElementById("confirmPassword").value;
+
+    const users = getData("teachers");
+
+    if (email === ADMIN_EMAIL) {
+        document.getElementById("regMessage").textContent =
+            "This email is reserved for the administrator.";
+        return;
+    }
+
+    if (password !== confirm) {
+        document.getElementById("regMessage").textContent =
+            "Passwords do not match.";
+        return;
+    }
+
+    if (users.some(u => u.email === email)) {
+        document.getElementById("regMessage").textContent =
+            "This email is already registered.";
+        return;
+    }
+
+    users.push({
+        id: crypto.randomUUID(),
+        name: name,
+        email: email,
+        password: password
+    });
+
+    saveData("teachers", users);
+
+    alert("Teacher account created successfully!");
+
+    this.reset();
+
+    document.getElementById("regMessage").textContent = "";
+
+    showPage("loginPage");
+
+});
+
+
+// LOGIN
+
+document.getElementById("loginForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const email = document.getElementById("loginEmail")
+        .value.trim().toLowerCase();
+
+    const password = document.getElementById("loginPassword").value;
+
+
+    // ADMIN LOGIN
+
+    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+
+        currentUser = {
+            id: "admin",
+            name: "Administrator",
+            role: "admin"
+        };
+
+        sessionStorage.setItem(
+            "currentUser",
+            JSON.stringify(currentUser)
+        );
+
+        this.reset();
+
+        openDashboard();
+
+        return;
+    }
+
+
+    // TEACHER LOGIN
+
+    const users = getData("teachers");
+
+    const user = users.find(u =>
+        u.email === email && u.password === password
+    );
+
+    if (!user) {
+
+        document.getElementById("loginMessage").textContent =
+            "Invalid email or password.";
+
+        return;
+    }
+
+    currentUser = {
+        id: user.id,
+        name: user.name,
+        role: "teacher"
+    };
+
+    sessionStorage.setItem(
+        "currentUser",
+        JSON.stringify(currentUser)
+    );
+
+    this.reset();
+
+    document.getElementById("loginMessage").textContent = "";
+
+    openDashboard();
+
+});
+
+
+// OPEN DASHBOARD
+
+function openDashboard() {
+
+    const saved = sessionStorage.getItem("currentUser");
+
+    if (!saved) {
+        logout();
+        return;
+    }
+
+    currentUser = JSON.parse(saved);
+
+    document.getElementById("userName").textContent =
+        currentUser.name;
+
+    document.getElementById("userRole").textContent =
+        currentUser.role === "admin"
+        ? "Administrator"
+        : "Teacher";
+
+    showPage("dashboard");
+
+    document.getElementById("adminPanel").classList.add("hidden");
+
+    document.getElementById("teacherPanel").classList.add("hidden");
+
+
+    if (currentUser.role === "admin") {
+
+        document.getElementById("adminPanel")
+            .classList.remove("hidden");
+
+        refreshAdmin();
+
+    } else {
+
+        document.getElementById("teacherPanel")
+            .classList.remove("hidden");
+
+        refreshTeacher();
+
+    }
+
+}
+
+
+// RESOURCE DATABASE
+
+function getResources() {
+    return getData("resources");
+}
+
+
+// ESCAPE HTML
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+
+}
+
+
+// ADMIN: ADD AND UPDATE RESOURCE
+
+document.getElementById("resourceForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    if (!currentUser || currentUser.role !== "admin") return;
+
+    let resources = getResources();
+
+    const id = document.getElementById("resourceId").value;
+
+    const resource = {
+
+        id: id || crypto.randomUUID(),
+
+        name: document.getElementById("resourceName")
+            .value.trim(),
+
+        category: document.getElementById("category").value,
+
+        quantity: Number(document.getElementById("quantity").value),
+
+        status: document.getElementById("status").value,
+
+        building: document.getElementById("building")
+            .value.trim(),
+
+        room: document.getElementById("room")
+            .value.trim(),
+
+        description: document.getElementById("description")
+            .value.trim()
+
+    };
+
+    if (!resource.name ||
+        !resource.building ||
+        !resource.room ||
+        resource.quantity < 0) {
+
+        alert("Please complete all required fields correctly.");
+
+        return;
+    }
+
+
+    if (id) {
+
+        resources = resources.map(r =>
+            r.id === id ? resource : r
+        );
+
+        alert("Resource updated successfully!");
+
+    } else {
+
+        resources.push(resource);
+
+        alert("New resource added successfully!");
+
+    }
+
+    saveData("resources", resources);
+
+    resetForm();
+
+    refreshAdmin();
+
+});
+
+
+// ADMIN: DISPLAY RESOURCES
+
+function displayAdminResources() {
+
+    const resources = getResources();
+
+    const search = document.getElementById("adminSearch")
+        .value.toLowerCase();
+
+    const filtered = resources.filter(r =>
+
+        (r.name || "").toLowerCase().includes(search) ||
+        (r.building || "").toLowerCase().includes(search) ||
+        (r.room || "").toLowerCase().includes(search)
+
+    );
+
+    document.getElementById("adminResourceTable").innerHTML =
+
+        filtered.map(r => `
+
+        <tr>
+
+            <td>
+                <strong>${escapeHTML(r.name)}</strong><br>
+                <small>${escapeHTML(r.description)}</small>
+            </td>
+
+            <td>${escapeHTML(r.category)}</td>
+
+            <td>${r.quantity}</td>
+
+            <td>
+                <select onchange="changeStatus('${r.id}', this.value)">
+                    <option ${r.status === "Available" ? "selected" : ""}>
+                        Available
+                    </option>
+                    <option ${r.status === "Unavailable" ? "selected" : ""}>
+                        Unavailable
+                    </option>
+                    <option ${r.status === "Borrowed" ? "selected" : ""}>
+                        Borrowed
+                    </option>
+                </select>
+
+                <span class="status ${r.status}">
+                    ${escapeHTML(r.status)}
+                </span>
+            </td>
+
+            <td>
+                ${escapeHTML(r.building)}<br>
+                <small>${escapeHTML(r.room)}</small>
+            </td>
+
+            <td>
+
+                <button class="edit"
+                    onclick="editResource('${r.id}')">
+                    Edit
+                </button>
+
+                <button class="delete"
+                    onclick="deleteResource('${r.id}')">
+                    Delete
+                </button>
+
+            </td>
+
+        </tr>
+
+    `).join("");
+
+
+    document.getElementById("adminEmpty").style.display =
+        filtered.length ? "none" : "block";
+
+}
+
+
+// ADMIN: CHANGE RESOURCE STATUS
+
+function changeStatus(id, status) {
+
+    if (!currentUser || currentUser.role !== "admin") return;
+
+    const resources = getResources();
+
+    const resource = resources.find(r => r.id === id);
+
+    if (!resource) return;
+
+    resource.status = status;
+
+    saveData("resources", resources);
+
+    refreshAdmin();
+
+}
+
+
+// ADMIN: EDIT RESOURCE
+
+function editResource(id) {
+
+    if (!currentUser || currentUser.role !== "admin") return;
+
+    const resource = getResources().find(r => r.id === id);
+
+    if (!resource) return;
+
+
+    document.getElementById("resourceId").value = resource.id;
+
+    document.getElementById("resourceName").value = resource.name;
+
+    document.getElementById("category").value = resource.category;
+
+    document.getElementById("quantity").value = resource.quantity;
+
+    document.getElementById("status").value = resource.status;
+
+    document.getElementById("building").value = resource.building;
+
+    document.getElementById("room").value = resource.room;
+
+    document.getElementById("description").value =
+        resource.description || "";
+
+
+    document.getElementById("formTitle").textContent =
+        "Update Resource Information";
+
+    document.getElementById("saveButton").textContent =
+        "Update Record";
+
+    document.getElementById("cancelEdit")
+        .classList.remove("hidden");
+
+
+    document.getElementById("resourceForm").scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+// ADMIN: DELETE RESOURCE
+
+function deleteResource(id) {
+
+    if (!currentUser || currentUser.role !== "admin") return;
+
+    const requests = getData("requests");
+
+    const hasActiveRequest = requests.some(r =>
+        r.resourceId === id &&
+        (r.status === "Pending" || r.status === "Approved")
+    );
+
+    if (hasActiveRequest) {
+        alert("This resource has an active borrowing request. Resolve it first.");
+        return;
+    }
+
+    if (!confirm("Are you sure you want to delete this resource?")) {
+        return;
+    }
+
+    const resources = getResources().filter(r => r.id !== id);
+
+    saveData("resources", resources);
+
+    refreshAdmin();
+
+}
+
+
+// RESET RESOURCE FORM
+
+function resetForm() {
+
+    document.getElementById("resourceForm").reset();
+
+    document.getElementById("resourceId").value = "";
+
+    document.getElementById("formTitle").textContent =
+        "Manage School Resources";
+
+    document.getElementById("saveButton").textContent =
+        "Save Resource";
+
+    document.getElementById("cancelEdit")
+        .classList.add("hidden");
+
+}
+
+
+// TEACHER: DISPLAY RESOURCES
+
+function displayTeacherResources() {
+
+    const resources = getResources();
+
+    const search = document.getElementById("teacherSearch")
+        .value.toLowerCase();
+
+    const category = document.getElementById("teacherCategory").value;
+
+    const filtered = resources.filter(r =>
+
+        (r.name || "").toLowerCase().includes(search) ||
+        (r.building || "").toLowerCase().includes(search) ||
+        (r.room || "").toLowerCase().includes(search)
+
+    ).filter(r => !category || r.category === category);
+
+
+    document.getElementById("teacherResourceTable").innerHTML =
+
+        filtered.map(r => `
+
+        <tr>
+
+            <td>
+                <strong>${escapeHTML(r.name)}</strong><br>
+                <small>${escapeHTML(r.description)}</small>
+            </td>
+
+            <td>${escapeHTML(r.category)}</td>
+
+            <td>${r.quantity}</td>
+
+            <td>
+                <span class="status ${r.status}">
+                    ${escapeHTML(r.status)}
+                </span>
+            </td>
+
+            <td>
+                ${escapeHTML(r.building)}<br>
+                <small>${escapeHTML(r.room)}</small>
+            </td>
+
+        </tr>
+
+    `).join("");
+
+
+    document.getElementById("teacherEmpty").style.display =
+        filtered.length ? "none" : "block";
+
+}
+
+
+// TEACHER: BORROWING RESOURCE OPTIONS
+
+function loadBorrowOptions() {
+
+    const resources = getResources();
+
+    const requests = getData("requests");
+
+    const select = document.getElementById("borrowResource");
+
+    select.innerHTML =
+        '<option value="">Select Available Resource</option>';
+
+
+    resources.filter(r =>
+        r.status === "Available" &&
+        Number(r.quantity) > 0
+
+    ).forEach(r => {
+
+        const pending = requests.filter(q =>
+            q.resourceId === r.id &&
+            q.status === "Pending"
+
+        ).reduce((sum, q) =>
+            sum + Number(q.quantity), 0
+        );
+
+        const remaining = Number(r.quantity) - pending;
+
+        if (remaining <= 0) return;
+
+        const option = document.createElement("option");
+
+        option.value = r.id;
+
+        option.textContent =
+            r.name + " (Available: " + remaining + ")";
+
+        select.appendChild(option);
+
+    });
+
+}
+
+
+// TEACHER: SUBMIT BORROWING REQUEST
+
+document.getElementById("borrowForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    if (!currentUser || currentUser.role !== "teacher") return;
+
+    const resourceId =
+        document.getElementById("borrowResource").value;
+
+    const quantity =
+        Number(document.getElementById("borrowQuantity").value);
+
+    const purpose =
+        document.getElementById("borrowPurpose").value.trim();
+
+
+    const resource = getResources().find(r =>
+        r.id === resourceId
+    );
+
+    if (!resource || resource.status !== "Available") {
+
+        alert("This resource is no longer available.");
+
+        refreshTeacher();
+
+        return;
+    }
+
+
+    const requests = getData("requests");
+
+    const reserved = requests.filter(q =>
+        q.resourceId === resourceId &&
+        (q.status === "Pending" || q.status === "Approved")
+
+    ).reduce((sum, q) =>
+        sum + Number(q.quantity), 0
+    );
+
+    const remaining = Number(resource.quantity) - reserved;
+
+
+    if (quantity < 1 || quantity > remaining) {
+
+        alert(
+            "Please enter a valid quantity. Remaining available: " +
+            remaining
+        );
+
+        return;
+    }
+
+
+    requests.push({
+
+        id: crypto.randomUUID(),
+
+        teacherId: currentUser.id,
+
+        teacherName: currentUser.name,
+
+        resourceId: resource.id,
+
+        resourceName: resource.name,
+
+        quantity: quantity,
+
+        purpose: purpose,
+
+        date: new Date().toLocaleDateString(),
+
+        status: "Pending"
+
+    });
+
+
+    saveData("requests", requests);
+
+    alert("Borrowing request submitted! Wait for admin approval.");
+
+    this.reset();
+
+    refreshTeacher();
+
+});
+
+
+// ADMIN: APPROVE OR REJECT REQUESTS
+
+function updateRequest(id, newStatus) {
+
+    if (!currentUser || currentUser.role !== "admin") return;
+
+    const requests = getData("requests");
+
+    const request = requests.find(r => r.id === id);
+
+    if (!request || request.status !== "Pending") return;
+
+
+    if (newStatus === "Approved") {
+
+        const resources = getResources();
+
+        const resource = resources.find(r =>
+            r.id === request.resourceId
+        );
+
+        if (!resource || resource.status !== "Available") {
+
+            alert("This resource is not available.");
+
+            return;
+        }
+
+
+        // CHECK OTHER PENDING REQUESTS
+
+        const pending = requests.filter(r =>
+            r.id !== request.id &&
+            r.resourceId === request.resourceId &&
+            r.status === "Pending"
+
+        ).reduce((sum, r) =>
+            sum + Number(r.quantity), 0
+        );
+
+
+        const remaining = Number(resource.quantity) - pending;
+
+
+        if (Number(request.quantity) > remaining) {
+
+            alert("Not enough available quantity.");
+
+            return;
+        }
+
+
+        // DECREASE QUANTITY AFTER APPROVAL
+
+        resource.quantity =
+            Number(resource.quantity) - Number(request.quantity);
+
+
+        // UPDATE RESOURCE STATUS
+
+        resource.status =
+            resource.quantity > 0 ? "Available" : "Borrowed";
+
+
+        saveData("resources", resources);
+
+
+        // UPDATE REQUEST STATUS
+
+        request.status = "Approved";
+
+        alert("Request approved! Resource quantity has been updated.");
+
+    } else {
+
+        request.status = "Rejected";
+
+        alert("Borrowing request rejected.");
+
+    }
+
+
+    saveData("requests", requests);
+
+    refreshAdmin();
+
+}
+
+
+// ADMIN: MARK AS RETURNED
+
+function markReturned(id) {
+
+    if (!currentUser || currentUser.role !== "admin") return;
+
+    const requests = getData("requests");
+
+    const request = requests.find(r => r.id === id);
+
+    if (!request || request.status !== "Approved") return;
+
+
+    if (!confirm("Mark this resource as returned?")) return;
+
+
+    const resources = getResources();
+
+    const resource = resources.find(r =>
+        r.id === request.resourceId
+    );
+
+
+    if (!resource) {
+
+        alert("Resource record not found.");
+
+        return;
+    }
+
+
+    // RESTORE RETURNED QUANTITY
+
+    resource.quantity =
+        Number(resource.quantity) + Number(request.quantity);
+
+
+    // UPDATE RESOURCE STATUS
+
+    resource.status = "Available";
+
+
+    // UPDATE REQUEST STATUS
+
+    request.status = "Returned";
+
+
+    saveData("resources", resources);
+
+    saveData("requests", requests);
+
+
+    alert("Resource returned successfully! Quantity restored.");
+
+    refreshAdmin();
+
+}
+
+
+// ADMIN: DISPLAY BORROWING REQUESTS
+
+function displayAdminRequests() {
+
+    const requests = getData("requests");
+
+    document.getElementById("adminRequestTable").innerHTML =
+
+        requests.map(r => `
+
+        <tr>
+
+            <td>${escapeHTML(r.teacherName)}</td>
+
+            <td>${escapeHTML(r.resourceName)}</td>
+
+            <td>${r.quantity}</td>
+
+            <td>${escapeHTML(r.purpose)}</td>
+
+            <td>${escapeHTML(r.date)}</td>
+
+            <td>
+                <span class="status ${r.status}">
+                    ${escapeHTML(r.status)}
+                </span>
+            </td>
+
+            <td>
+
+                ${r.status === "Pending" ? `
+
+                    <button class="approve"
+                        onclick="updateRequest('${r.id}', 'Approved')">
+                        Approve
+                    </button>
+
+                    <button class="reject"
+                        onclick="updateRequest('${r.id}', 'Rejected')">
+                        Reject
+                    </button>
+
+                ` : ""}
+
+
+                ${r.status === "Approved" ? `
+
+                    <button class="return"
+                        onclick="markReturned('${r.id}')">
+                        Mark Returned
+                    </button>
+
+                ` : ""}
+
+            </td>
+
+        </tr>
+
+    `).join("");
+
+
+    document.getElementById("requestEmpty").style.display =
+        requests.length ? "none" : "block";
+
+}
+
+
+// TEACHER: DISPLAY OWN REQUESTS
+
+function displayTeacherRequests() {
+
+    const requests = getData("requests").filter(r =>
+        r.teacherId === currentUser.id
+    );
+
+    document.getElementById("teacherRequestTable").innerHTML =
+
+        requests.map(r => `
+
+        <tr>
+
+            <td>${escapeHTML(r.resourceName)}</td>
+
+            <td>${r.quantity}</td>
+
+            <td>${escapeHTML(r.purpose)}</td>
+
+            <td>${escapeHTML(r.date)}</td>
+
+            <td>
+                <span class="status ${r.status}">
+                    ${escapeHTML(r.status)}
+                </span>
+            </td>
+
+        </tr>
+
+    `).join("");
+
+
+    document.getElementById("myRequestEmpty").style.display =
+        requests.length ? "none" : "block";
+
+
+    document.getElementById("teacherRequests").textContent =
+        requests.length;
+
+}
+
+
+// ADMIN: DISPLAY REGISTERED TEACHERS
+
+function displayTeachers() {
+
+    const teachers = getData("teachers");
+
+    document.getElementById("teacherTable").innerHTML =
+
+        teachers.map(t => `
+
+        <tr>
+
+            <td>${escapeHTML(t.name)}</td>
+
+            <td>${escapeHTML(t.email)}</td>
+
+        </tr>
+
+    `).join("");
+
+}
+
+
+// REFRESH ADMIN DASHBOARD
+
+function refreshAdmin() {
+
+    const resources = getResources();
+
+    const requests = getData("requests");
+
+
+    document.getElementById("totalCount").textContent =
+        resources.length;
+
+    document.getElementById("availableCount").textContent =
+        resources.filter(r => r.status === "Available").length;
+
+    document.getElementById("unavailableCount").textContent =
+        resources.filter(r => r.status === "Unavailable").length;
+
+    document.getElementById("borrowedCount").textContent =
+        resources.filter(r => r.status === "Borrowed").length;
+
+    document.getElementById("pendingCount").textContent =
+        requests.filter(r => r.status === "Pending").length;
+
+
+    displayAdminResources();
+
+    displayAdminRequests();
+
+    displayTeachers();
+
+}
+
+
+// REFRESH TEACHER DASHBOARD
+
+function refreshTeacher() {
+
+    const resources = getResources();
+
+    document.getElementById("teacherTotal").textContent =
+        resources.length;
+
+    document.getElementById("teacherAvailable").textContent =
+        resources.filter(r => r.status === "Available").length;
+
+
+    displayTeacherResources();
+
+    displayTeacherRequests();
+
+    loadBorrowOptions();
+
+}
+
+
+// LOGOUT
+
+function logout() {
+
+    sessionStorage.removeItem("currentUser");
+
+    currentUser = null;
+
+    showPage("loginPage");
+
+}
+
+
+// INITIALIZATION
+
+if (sessionStorage.getItem("currentUser")) {
+
+    openDashboard();
+
+} else {
+
+    showPage("registerPage");
+
+}
+
+</script>
+
+</body>
+</html>
